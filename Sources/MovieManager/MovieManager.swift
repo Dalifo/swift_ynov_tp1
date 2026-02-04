@@ -11,7 +11,7 @@ var movies: [Movie] = [
     (title: "OSS 117 : Alerte rouge en Afrique noire", year: 2021, rating: 7.0, genre: "Comedy"),
     (title: "RRRrrrr!!!", year: 2004, rating: 7.8, genre: "Comedy"),
     (title: "Inception", year: 2010, rating: 8.8, genre: "Sci-Fi"),
-    (title: "Interstellar", year: 2014, rating: 8.6, genre: "Sci-Fi"),
+    (title: "Interstellar", year: 2014, rating: 3, genre: "Sci-Fi"),
     (title: "Gladiator", year: 2000, rating: 8.5, genre: "Action"),
     (title: "The Dark Knight", year: 2008, rating: 9.0, genre: "Action"),
     (title: "Parasite", year: 2019, rating: 8.6, genre: "Drama")
@@ -75,6 +75,32 @@ func moviesByDecade(_ movies: [Movie]) -> [String: [Movie]] {
     return result
 }
 
+// Bonus
+func exportToCSV(_ movies: [Movie]) -> String {
+    var csv = "Title,Year,Rating,Genre\n"
+
+    for movie in movies {
+        let safeTitle = movie.title.replacingOccurrences(of: ",", with: ";")
+        csv += "\(safeTitle),\(movie.year),\(movie.rating),\(movie.genre)\n"
+    }
+
+    return csv
+}
+
+func saveCSV(_ movies: [Movie], to filename: String) {
+    let csvContent = exportToCSV(movies)
+
+    let fileURL = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent(filename)
+
+    do {
+        try csvContent.write(to: fileURL, atomically: true, encoding: .utf8)
+        print("✅ Fichier CSV sauvegardé : \(fileURL.path)")
+    } catch {
+        print("❌ Erreur lors de la sauvegarde du CSV")
+    }
+}
+
 // 4.1
 @MainActor
 func displayMenu() {
@@ -85,6 +111,7 @@ func displayMenu() {
     print("4. Afficher les statistiques")
     print("5. Ajouter un film")
     print("6. Quitter")
+    print("7. Exporter les films en CSV")
     print("\nChoisissez une option: ", terminator: "")
 }
 
@@ -220,7 +247,8 @@ func runApp() {
         case "3": filterByGenre()
         case "4": displayStatistics()
         case "5": addNewMovie()
-        case "6": running = false
+        case "6": saveCSV(movies, to: "movies_export.csv")
+        case "7": running = false
         default: print("❌ Option invalide")
         }
     }
